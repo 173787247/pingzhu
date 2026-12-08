@@ -277,6 +277,15 @@ class PingZhuImeService : InputMethodService() {
                 FrameLayout.LayoutParams.WRAP_CONTENT,
             ),
         )
+        /* 联想栏在候选栏下面、键盘上面。漏了这一句它就不会出现 —— 创建了、回调也设了、
+         * `visibility` 也能变成 VISIBLE，但它从来没有被放进视图树。 */
+        column.addView(
+            assoc,
+            LinearLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+            ),
+        )
         column.addView(
             board,
             LinearLayout.LayoutParams(

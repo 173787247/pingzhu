@@ -36,7 +36,9 @@ class AssociationBar(context: Context, attrs: AttributeSet? = null) :
     }
 
     init {
-        orientation = VERTICAL
+        /* 一行放完：联想是一次性的提示，不该占两行键盘高度。 */
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
         addView(prefixLabel)
         addView(row)
         visibility = View.GONE
