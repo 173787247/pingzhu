@@ -47,6 +47,17 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
     fun candidates(): List<String> =
         nativeCandidates(require()).split('\n').filter { it.isNotEmpty() }
 
+    /** 载入接续表，返回条数。读文件是调用方的事 —— 引擎不知道文件系统。 */
+    fun loadAssociations(tsv: String): Int = nativeLoadAssociations(require(), tsv)
+
+    /**
+     * 某个词之后最可能的接续词。
+     *
+     * 「上一个送出的词」由外壳自己记 —— 引擎只回答「X 之后接什么」。
+     */
+    fun suggestAfter(word: String, limit: Int = 5): List<String> =
+        nativeSuggestAfter(require(), word, limit).split(' ').filter { it.isNotEmpty() }
+
     fun windowOpen(): Boolean = nativeWindowOpen(require())
 
     fun openWindow(): Boolean = nativeOpenWindow(require())
@@ -169,6 +180,8 @@ class Engine private constructor(private var handle: Long) : AutoCloseable {
         @JvmStatic private external fun nativeBestSentence(handle: Long): String
         @JvmStatic private external fun nativeOutputIsFaithful(handle: Long): Boolean
         @JvmStatic private external fun nativeCandidates(handle: Long): String
+        @JvmStatic private external fun nativeLoadAssociations(handle: Long, tsv: String): Int
+        @JvmStatic private external fun nativeSuggestAfter(handle: Long, word: String, limit: Int): String
         @JvmStatic private external fun nativeWindowOpen(handle: Long): Boolean
         @JvmStatic private external fun nativeOpenWindow(handle: Long): Boolean
         @JvmStatic private external fun nativeNextPage(handle: Long): Boolean

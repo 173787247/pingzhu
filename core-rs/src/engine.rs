@@ -96,6 +96,10 @@ pub struct InputEngine {
     segmentation: Option<Segmentation>,
     converter: Converter,
     output_script: OutputScript,
+    /// 接续表，可选。没有它 `suggest_after` 返回空 —— 功能缺席不报错。
+    ///
+    /// 它不参与解码：候选列回答「这个读音有哪些字」，接续回答「接下来大概会写什么」。
+    associations: Option<crate::associations::Associations>,
 }
 
 impl InputEngine {
@@ -120,6 +124,7 @@ impl InputEngine {
             segmentation: None,
             converter,
             output_script,
+            associations: None,
         };
         engine.decode();
         engine
@@ -238,6 +243,24 @@ impl InputEngine {
     pub fn best_sentence(&self) -> String {
         let text = self.path.as_ref().map(|p| p.words.join("")).unwrap_or_default();
         self.out(&text)
+    }
+
+    /// 载入接续表（TSV 全文）。返回条数，0 表示失败或空表。
+    pub fn load_associations(&mut self, tsv: &str) -> usize {
+        let table = crate::associations::Associations::from_text(tsv);
+        let n = table.len();
+        self.associations = if n > 0 { Some(table) } else { None };
+        n
+    }
+
+    /// 某个词之后最可能的接续词。没有接续表、或词不在表里，返回空。
+    ///
+    /// 「上一个送出的词」由外壳自己记 —— 引擎只回答「X 之后接什么」。
+    pub fn suggest_after(&self, word: &str, limit: usize) -> Vec<&str> {
+        match self.associations.as_ref() {
+            Some(table) => table.suggestions(word, limit),
+            None => Vec::new(),
+        }
     }
 
     /// Which script the engine emits. The input side is unaffected either way,

@@ -30,6 +30,10 @@ class PingZhuImeService : InputMethodService() {
     private var engine: Engine? = null
     private var keyboard: KeyboardView? = null
     private var candidates: CandidateBar? = null
+    private var associations: AssociationBar? = null
+
+    /** 上一次送出的词。联想只问「它后面接什么」，引擎不知道「上一个词」是什么。 */
+    private var lastCommitted: String = ""
 
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -112,6 +116,16 @@ class PingZhuImeService : InputMethodService() {
             return
         }
         created.loadUserDictionary(userDictionary().absolutePath)
+        /* 接续表载入。文件由 build.gradle.kts 的 copyEngineData 拷进 assets，
+         * 再由 dataDir() 抽到磁盘。没有它联想不出现，引擎照常工作。 */
+        runCatching {
+            /* `dataDir` 在这里会解析成 `Context.getDataDir()` —— Android 自带的那个，
+             * 指向 `/data/user/0/<包名>`，而数据抽在 `filesDir/data` 下面。编得过，
+             * 但路径是错的，表现是 ENOENT。 */
+            val tsv = File(File(filesDir, "data"), "bigram.tsv").readText()
+            val rows = created.loadAssociations(tsv)
+            report("associations: $rows rows")
+        }.onFailure { report("associations: not loaded (${it.message})") }
         created.setOutputScript(prefs().getString(KEY_SCRIPT, "traditional") ?: "traditional")
         buildKeyboard()
         // The engine's own rows, not `keyboardRows`: that field is filled by
@@ -159,6 +173,9 @@ class PingZhuImeService : InputMethodService() {
         val conversion = File(target, "ts-conversion.tsv")
         if (model.exists() && conversion.exists()) {
             extractIfMissing(target, "shortcuts.tsv")
+            /* 接续表也要抽。漏了这一行，「数据在但联想不出现」，而日志里什么都看不到
+             * —— 这个形状在这个仓库里已经出现过很多次：加数据文件时总会漏一处。 */
+            extractIfMissing(target, "bigram.tsv")
             return target
         }
 
@@ -167,6 +184,7 @@ class PingZhuImeService : InputMethodService() {
             extractIfMissing(target, "bopomofo-lm.tsv")
             extractIfMissing(target, "ts-conversion.tsv")
             extractIfMissing(target, "shortcuts.tsv")
+            extractIfMissing(target, "bigram.tsv")
             target
         } catch (e: Exception) {
             null
@@ -244,6 +262,11 @@ class PingZhuImeService : InputMethodService() {
         bar.onSelect = { index -> selectCandidate(index) }
         bar.visibility = View.GONE
         candidates = bar
+
+        val assoc = AssociationBar(this)
+        assoc.onSelect = { index -> acceptAssociation(index) }
+        assoc.visibility = View.GONE
+        associations = assoc
 
         val column = LinearLayout(this)
         column.orientation = LinearLayout.VERTICAL
@@ -507,10 +530,68 @@ class PingZhuImeService : InputMethodService() {
         val engine = this.engine ?: return
         if (text.isNotEmpty()) currentInputConnection?.commitText(text, 1)
         engine.reset()
+        /* 记下尾巴，让联想知道该问谁。取最后两个字就够 —— 接续表里最长的词是四个，
+         * 而引擎自己会由长到短试。 */
+        if (text.isNotEmpty()) {
+            lastCommitted = text
+            refreshAssociations()
+        }
         // Learn from use: the corrections the user makes are the only training
         // signal this input method has, and losing them on an app switch would
         // make the whole feature invisible.
         worker.execute { engine.saveUserDictionary(userDictionary().absolutePath) }
+    }
+
+    /**
+     * 按上次送出的词刷新联想行。
+     *
+     * 从最长开始试尾巴：接续表里既有单字也有词，试错了就取不到东西。引擎的
+     * `suggestAfter` 只认整个词，切分在这里做。
+     */
+    private fun refreshAssociations() {
+        val bar = associations ?: return
+        val engine = this.engine ?: return
+        val text = lastCommitted
+        if (text.isEmpty()) {
+            bar.hide()
+            return
+        }
+        val chars = text.toList()
+        for (count in minOf(4, chars.size) downTo 1) {
+            val tail = chars.subList(chars.size - count, chars.size).joinToString("")
+            val words = engine.suggestAfter(tail, 5)
+            if (words.isNotEmpty()) {
+                bar.show(words)
+                return
+            }
+        }
+        bar.hide()
+    }
+
+    /**
+     * 接受第 index 个联想词（从 1 开始）：追加进文档，并把联想刷成那个词的接续。
+     *
+     * 这里用 `commitText` 而不是走 `commit()` —— 那一条会 `engine.reset()` 并清掉
+     * 组字状态，而联想窗出现时本来就没有组字，走它只会多做一次无用功。
+     */
+    private fun acceptAssociation(index: Int) {
+        val bar = associations ?: return
+        val engine = this.engine ?: return
+        val text = lastCommitted
+        if (text.isEmpty()) return
+        val chars = text.toList()
+        for (count in minOf(4, chars.size) downTo 1) {
+            val tail = chars.subList(chars.size - count, chars.size).joinToString("")
+            val words = engine.suggestAfter(tail, 5)
+            if (words.isNotEmpty()) {
+                val word = words.getOrNull(index - 1) ?: return
+                currentInputConnection?.commitText(word, 1)
+                lastCommitted = word
+                refreshAssociations()
+                return
+            }
+        }
+        bar.hide()
     }
 
     private fun toggleScript() {
@@ -527,6 +608,9 @@ class PingZhuImeService : InputMethodService() {
     private fun refresh() {
         val engine = this.engine ?: return
         val composing = engine.composing()
+        /* 开始打下一个词就收起联想 —— 那个动作本身就说明用户在写别的了。
+         * 它是一次性的提示，不是常驻面板。 */
+        if (composing.isNotEmpty()) associations?.hide()
         val sentence = engine.bestSentence()
         val windowOpen = engine.windowOpen()
         val list = if (windowOpen) engine.candidates() else emptyList()

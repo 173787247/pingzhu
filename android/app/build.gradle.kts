@@ -98,6 +98,7 @@ val copyEngineData by tasks.registering(Copy::class) {
     from(rootProject.file("../data/bopomofo-lm.tsv"))
     from(rootProject.file("../data/ts-conversion.tsv"))
     from(rootProject.file("../data/shortcuts.tsv"))
+    from(rootProject.file("../data/bigram.tsv"))
     into(layout.projectDirectory.dir("src/main/assets"))
 }
 

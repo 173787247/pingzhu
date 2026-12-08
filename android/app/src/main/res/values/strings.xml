@@ -28,5 +28,9 @@
     <string name="script_current_traditional">目前：繁體（點一下改成簡體）</string>
     <string name="script_current_simplified">目前：簡體（點一下改成繁體）</string>
 
+    <!-- 联想词那一行。和候选栏分开：候选回答「这个读音有哪些字」，联想回答「接下来
+         大概会写什么」。混在一起用户就不知道按数字键是在选字还是在选词。 -->
+    <string name="association_prefix">接下：</string>
+    <string name="association_chip">%1$d %2$s</string>
     <string name="engine_missing">找不到語言模型——這是建置錯誤，不是設定問題。</string>
 </resources>

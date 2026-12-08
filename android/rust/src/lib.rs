@@ -614,3 +614,42 @@ mod tests {
         assert!(words.contains(&"地址"), "model word disappeared: {words:?}");
     }
 }
+
+/// 载入接续表（TSV 全文）。返回条数，0 表示失败或空表。
+///
+/// # Safety
+/// Called by the JVM.
+#[no_mangle]
+pub unsafe extern "C" fn Java_tw_pingzhu_ime_Engine_nativeLoadAssociations(
+    env: *mut JNIEnv,
+    _class: jclass,
+    handle: jlong,
+    tsv: jstring,
+) -> jint {
+    guarded(0, || {
+        let Some(engine) = (unsafe { engine(handle) }) else { return 0 };
+        let Some(text) = (unsafe { to_string(env, tsv) }) else { return 0 };
+        engine.load_associations(&text) as jint
+    })
+}
+
+/// 某个词之后最可能的接续词，空格分开。没有就是空串。
+///
+/// # Safety
+/// Called by the JVM.
+#[no_mangle]
+pub unsafe extern "C" fn Java_tw_pingzhu_ime_Engine_nativeSuggestAfter(
+    env: *mut JNIEnv,
+    _class: jclass,
+    handle: jlong,
+    word: jstring,
+    limit: jint,
+) -> jstring {
+    let joined = guarded_string(|| {
+        let Some(e) = (unsafe { engine(handle) }) else { return String::new() };
+        let Some(text) = (unsafe { to_string(env, word) }) else { return String::new() };
+        let n = if limit <= 0 { 5usize } else { limit as usize };
+        e.suggest_after(&text, n).join(" ")
+    });
+    unsafe { to_jstring(env, &joined) }
+}
