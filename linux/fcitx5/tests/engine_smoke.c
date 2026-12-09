@@ -13,6 +13,7 @@
  * usage: engine_smoke <data directory>
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include "pingzhu.h"
@@ -68,6 +69,41 @@ int main(int argc, char **argv) {
             failures++;
         }
         engine_keyboard_rows_free(rows);
+    }
+
+    /* 接续表：载入，然后问「好」后面接什么。
+     *
+     * 这一步才是「接线接对了没有」的证明 —— 编得过只说明函数存在。 */
+    {
+        char path[1024];
+        snprintf(path, sizeof(path), "%s/bigram.tsv", argv[1]);
+        FILE *f = fopen(path, "rb");
+        if (f == NULL) {
+            printf("FAIL  bigram.tsv is not at %s\n", path);
+            failures++;
+        } else {
+            fseek(f, 0, SEEK_END);
+            long size = ftell(f);
+            fseek(f, 0, SEEK_SET);
+            char *tsv = (char *)malloc((size_t)size + 1);
+            size_t read = fread(tsv, 1, (size_t)size, f);
+            tsv[read] = 0;
+            fclose(f);
+            int rows = engine_associations_load(engine, tsv);
+            free(tsv);
+            printf("ok    associations: %d rows\n", rows);
+            if (rows < 8000) {
+                printf("FAIL  expected the full table (about 8849 rows)\n");
+                failures++;
+            }
+            char *next = engine_suggest_after(engine, "好", 5);
+            printf("ok    after 好: %.40s\n", next == NULL ? "(null)" : next);
+            if (next == NULL || strstr(next, "本") == NULL) {
+                printf("FAIL  「好」should continue with 「本」\n");
+                failures++;
+            }
+            if (next != NULL) engine_suggest_after_free(next);
+        }
     }
 
     engine_destroy(engine);

@@ -78,6 +78,11 @@ public:
     std::string outputScript() const;
     bool setOutputScript(const std::string &script);
 
+    /* 接续表。没有它 `suggestAfter` 返回空 —— 功能缺席不报错。
+     * 它不参与解码：候选回答「这个读音有哪些字」，接续回答「接下来大概会写什么」。 */
+    std::size_t loadAssociations(const std::string &tsv);
+    std::vector<std::string> suggestAfter(const std::string &word, int limit);
+
 private:
     EngineHandle *handle_ = nullptr;
 };
@@ -105,6 +110,11 @@ public:
 
 private:
     std::unique_ptr<Engine> engine_;
+
+    /** 上一次送出的词。联想只问「它后面接什么」，引擎不知道「上一个词」是什么。 */
+    std::string lastCommitted_;
+    /** 按 lastCommitted_ 刷新联想行。没有词或找不到接续就收起。 */
+    void refreshAssociations(fcitx::InputContext &ic);
 
     void refresh(fcitx::InputContext &ic);
     void commitAndClear(fcitx::InputContext &ic);

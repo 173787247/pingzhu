@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 
 #include <fcitx/candidatelist.h>
 #include <fcitx/inputpanel.h>
@@ -95,7 +96,42 @@ Engine::Engine(const std::string &layout) {
     } else {
         FCITX_INFO() << "PingZhu: engine ready, ABI " << engine_abi_version()
                      << ", data " << dir;
+        /* 接续表。读文件是这里的事 —— 引擎不知道文件系统。没有它联想不出现，
+         * 引擎照常工作。 */
+        std::ifstream bigram(dir + "/bigram.tsv", std::ios::binary);
+        if (bigram) {
+            std::string tsv((std::istreambuf_iterator<char>(bigram)),
+                            std::istreambuf_iterator<char>());
+            FCITX_INFO() << "PingZhu: associations " << loadAssociations(tsv) << " rows";
+        } else {
+            FCITX_INFO() << "PingZhu: associations off (no bigram.tsv at " << dir << ")";
+        }
     }
+}
+
+std::size_t Engine::loadAssociations(const std::string &tsv) {
+    if (handle_ == nullptr) return 0;
+    return static_cast<std::size_t>(engine_associations_load(handle_, tsv.c_str()));
+}
+
+std::vector<std::string> Engine::suggestAfter(const std::string &word, int limit) {
+    std::vector<std::string> out;
+    if (handle_ == nullptr) return out;
+    char *joined = engine_suggest_after(handle_, word.c_str(), limit);
+    if (joined == nullptr) return out;
+    /* C ABI 用空格分隔。空串就是没有。 */
+    std::string text(joined);
+    engine_suggest_after_free(joined);
+    std::size_t start = 0;
+    while (start < text.size()) {
+        std::size_t space = text.find(' ', start);
+        const std::string wordAt =
+            text.substr(start, space == std::string::npos ? std::string::npos : space - start);
+        if (!wordAt.empty()) out.push_back(wordAt);
+        if (space == std::string::npos) break;
+        start = space + 1;
+    }
+    return out;
 }
 
 Engine::~Engine() {
@@ -285,6 +321,8 @@ void PingZhuEngine::pickCandidate(fcitx::InputContext &ic, int oneBased) {
     const std::string text = engine_->selectCandidate(oneBased);
     if (!text.empty()) {
         ic.commitString(text);
+        lastCommitted_ = text;
+        refreshAssociations(ic);
         // Choosing a word is what teaches the engine: it is the only signal this
         // input method has. Persisting it here is what makes 「教一次」 true on
         // the next session.
@@ -434,6 +472,39 @@ KeyEvent keyOf(const fcitx::Key &key) {
 }
 
 } // namespace
+
+void PingZhuEngine::refreshAssociations(fcitx::InputContext &ic) {
+    if (engine_ == nullptr || lastCommitted_.empty()) {
+        ic.inputPanel().setAuxDown(fcitx::Text());
+        return;
+    }
+    /* 从尾部由长到短试：接续表里既有单字也有词，试错了就取不到东西。
+     *
+     * 按 UTF-8 字符切尾巴 —— 汉字都是 3 字节，退的时候跳过续字节即可。 */
+    std::size_t start = lastCommitted_.size();
+    int walked = 0;
+    std::vector<std::string> words;
+    while (start > 0 && walked < 4) {
+        --start;
+        while (start > 0 &&
+               (static_cast<unsigned char>(lastCommitted_[start]) & 0xC0) == 0x80) {
+            --start;
+        }
+        ++walked;
+        words = engine_->suggestAfter(lastCommitted_.substr(start), 5);
+        if (!words.empty()) break;
+    }
+    if (words.empty()) {
+        ic.inputPanel().setAuxDown(fcitx::Text());
+        return;
+    }
+    std::string line = "接下：";
+    for (std::size_t i = 0; i < words.size(); ++i) {
+        if (i > 0) line += "  ";
+        line += std::to_string(i + 1) + " " + words[i];
+    }
+    ic.inputPanel().setAuxDown(fcitx::Text(line));
+}
 
 void PingZhuEngine::keyEvent(const fcitx::InputMethodEntry &,
                              fcitx::KeyEvent &keyEvent) {
