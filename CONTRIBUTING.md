@@ -138,9 +138,31 @@ committed word, ask the engine, show the result. The C ABI functions already exi
 
 ### 2. Linux association UI
 
-The engine layer is done and tested (`engine_smoke` checks it). What is unverified is whether
-`inputPanel().setAuxDown(...)` renders where and when it should. Install the addon into
-`~/.local/share/fcitx5/addon/`, open a session, and report what you see.
+The engine layer is done and tested (`engine_smoke` checks it, including
+`after 好: 本 发展 房 生态 生活`). What is unverified is whether
+`inputPanel().setAuxDown(...)` renders where and when it should.
+
+**What is already known about the setup**, so you do not repeat it:
+
+```bash
+cmake --install linux/fcitx5/build --prefix "$HOME/.local"
+```
+
+installs `libpingzhu.so`, both `pingzhu.conf` files and the data under `~/.local/share/pingzhu`.
+Starting fcitx5 then logs:
+
+```
+Loaded addon pingzhu
+Found 1 input method(s) in addon pingzhu
+```
+
+— so the addon is found and its input method is registered. **In this environment the daemon
+then shuts down immediately**, unloading every addon, which looks like the addon was rejected
+but is not: `wayland`, `xcb`, `dbus` and the rest unload in the same block. It is a headless /
+no-session-bus problem, not a plugin problem.
+
+So the work here needs a **real desktop session**, not WSL. With one, the question is narrow:
+commit「好」and see whether the association row appears above the candidate list.
 
 ### 3. HarmonyOS: rebuild `libpingzhu_core.a`
 
