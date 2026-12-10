@@ -538,6 +538,14 @@ Scheduling, effort and risk: [docs/05-roadmap.md](docs/05-roadmap.md).
 
 ---
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). It opens with the trap that has cost the most time
+here: **a change is not done when it compiles** — adding one exported function or one data
+file means touching several lists, and forgetting any one of them produces no error, just a
+feature that silently does not exist. The file lists every one of those lists, and then four
+self-contained things that genuinely need doing.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
