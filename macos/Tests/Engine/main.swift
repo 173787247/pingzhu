@@ -93,6 +93,23 @@ if engine.saveUserDictionary(path: dictionaryPath) {
     failures.append("saveUserDictionary failed")
 }
 
+// The continuation table. Optional in the same sense the language model is: without
+// it the input method still types, it just does not suggest. So a missing file is
+// reported, not failed — an empty table is a data problem, not a wrapper problem.
+let associationRows = engine.loadAssociations(directory: dataDir)
+if associationRows > 0 {
+    print("ok    associations: \(associationRows) rows")
+    let next = engine.suggestAfter("好")
+    print("ok    after 好: \(next.joined(separator: " "))")
+    if next.isEmpty {
+        failures.append("the table loaded but 「好」 produced no continuations")
+    } else if !next.contains("本") {
+        failures.append("「好」 should continue with 「本」, got \(next.joined(separator: " "))")
+    }
+} else {
+    print("--    no bigram.tsv in \(dataDir), association checks skipped")
+}
+
 if !failures.isEmpty {
     for failure in failures {
         FileHandle.standardError.write("FAIL  \(failure)\n".data(using: .utf8)!)
@@ -100,4 +117,7 @@ if !failures.isEmpty {
     fail("\(failures.count) engine checks failed on macOS")
 }
 
-print("ok    the engine runs on macOS")
+// Deliberately not "on macOS": this same file also compiles and runs on Linux
+// against the same Rust core, which is how the Swift wrapper gets exercised
+// without a Mac. What it does *not* prove is the IMK shell — that still needs one.
+print("ok    the engine runs")

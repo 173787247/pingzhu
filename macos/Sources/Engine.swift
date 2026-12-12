@@ -175,4 +175,45 @@ final class Engine {
         guard let handle else { return false }
         return path.withCString { engine_save_user_dictionary(handle, $0) }
     }
+
+    // MARK: - Associations
+
+    /**
+     Loads the continuation table. Returns the number of rows; 0 means it was empty or
+     the call failed.
+
+     Reading the file is the shell's job — the engine knows nothing about the file
+     system. `loadAssociations(directory:)` below is the convenience form that reads
+     `bigram.tsv` out of the data directory, and it is what the shell should call.
+     */
+    @discardableResult
+    func loadAssociations(tsv: String) -> Int {
+        guard let handle else { return 0 }
+        return Int(engine_associations_load(handle, tsv))
+    }
+
+    /** Reads `bigram.tsv` from a data directory and loads it. */
+    @discardableResult
+    func loadAssociations(directory: String) -> Int {
+        let path = (directory as NSString).appendingPathComponent("bigram.tsv")
+        guard let tsv = try? String(contentsOfFile: path, encoding: .utf8) else { return 0 }
+        return loadAssociations(tsv: tsv)
+    }
+
+    /**
+     What most plausibly follows `word`.
+
+     The engine answers only "what follows X" — remembering which word was committed
+     last is the shell's job, because the shell is what knows a commit happened.
+     Returns an empty array when there is no table or the word is not in it.
+     */
+    func suggestAfter(_ word: String, limit: Int = 5) -> [String] {
+        guard let handle else { return [] }
+        let raw = word.withCString { engine_suggest_after(handle, $0, Int32(limit)) }
+        guard let raw else { return [] }
+        defer { engine_suggest_after_free(raw) }
+        let text = String(cString: raw)
+        if text.isEmpty { return [] }
+        return text.split(separator: " ").map(String.init)
+    }
 }

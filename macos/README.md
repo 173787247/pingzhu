@@ -127,6 +127,46 @@ macOS 在登入时读取 `~/Library/Input Methods` ✓；`lsregister` ✓、
 **「它能编译」是事实，不是期望** ✓ ——而**「系统接不接受它」是另一件事** ✗，
 那是 CI 结构上问不出来的 ✓
 
+## 在没有 Mac 的机器上验引擎层
+
+`Sources/Engine.swift` 只依赖 C ABI 与 Foundation，所以它能编成 **Linux 程序**跑 ——
+`InputMethodKit` 那一层不行，但引擎那一层可以，而这正是最容易写错的一层。
+
+装 Swift（Ubuntu 24.04）：
+
+```bash
+curl -L -o swift.tar.gz \
+  https://download.swift.org/swift-6.0.3-release/ubuntu2404/swift-6.0.3-RELEASE/swift-6.0.3-RELEASE-ubuntu24.04.tar.gz
+mkdir -p "$HOME/swift" && tar xzf swift.tar.gz -C "$HOME/swift" --strip-components=1
+export PATH="$HOME/swift/usr/bin:$PATH"
+```
+
+编好 `core-rs` 的动态库之后（`cargo build --release`），跑测试：
+
+```bash
+swiftc -o /tmp/pz-engine-test \
+  Sources/Engine.swift Tests/Engine/main.swift \
+  -import-objc-header Sources/PingZhu-Bridging-Header.h \
+  -I ../core-rs/include -L ../core-rs/target/release -lpingzhu_core
+
+LD_LIBRARY_PATH=../core-rs/target/release /tmp/pz-engine-test ../data
+```
+
+**不要用静态库。** `libpingzhu_core.a` 里的 LLVM bitcode 是 rustc 1.95（LLVM 22）产的，
+而 Swift 6.0.3 的链接器是 LLVM 17，会报
+`Unknown attribute kind (102)`。动态库那条路不经过 bitcode，没这个问题。
+
+这套跑通会打印：
+
+```
+ok    associations: 8849 rows
+ok    after 好: 本 发展 房 生态 生活
+ok    the engine runs
+```
+
+**它证明的是引擎层。** 输入法外壳（`PingZhuInputController.swift`）、联想行显示在候选列
+旁边、以及「启用输入源之后真的能打字」—— 这三件仍然需要一台 Mac 和一个登录的图形会话。
+
 ## 设计取舍
 
 ### 键盘的键面来自引擎——但 macOS 没有自绘键盘

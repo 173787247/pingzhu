@@ -130,11 +130,16 @@ notice. **Compiling does not mean it works.**
 
 These are real gaps, not a wish list. Each one is self-contained.
 
-### 1. macOS association support
+### 1. macOS association support — the shell half
 
-`macos/` has the decoder and the imk shell, but no `suggest_after` wiring. Mirror what
-`linux/fcitx5/src/pingzhuengine.cpp` does: load `bigram.tsv` at activate, remember the last
-committed word, ask the engine, show the result. The C ABI functions already exist.
+`Sources/Engine.swift` now has `loadAssociations(directory:)` and `suggestAfter(_:limit:)`,
+and `Tests/Engine/main.swift` asserts that 「好」continues with 「本 发展 房 生态 生活」.
+Both are type-checked, and the test **runs on Linux** against the same Rust core — see
+[macos/README.md](macos/README.md) for the exact commands.
+
+**What is left needs a Mac:** `PingZhuInputController.swift` has to remember the last committed
+word and show the suggestions near its candidate window. `InputMethodKit` exists only on macOS,
+so this half cannot be exercised anywhere else.
 
 ### 2. Linux association UI
 
