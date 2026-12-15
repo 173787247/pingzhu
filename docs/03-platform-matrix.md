@@ -1,5 +1,7 @@
 # 03 · 五平台输入法框架与限制
 
+> 英文版：[03-platform-matrix.en.md](03-platform-matrix.en.md)
+
 > 每一条都标明可信度：**【已查证】**＝官方文件／官方原始码原文；**【推测】**＝基于已查证
 > 事实的工程推论；**【需查证】**＝尚未取得可信来源，不可当作结论。
 > 完整取证与 URL 见 [research/03-platform-ime-frameworks.md](../research/03-platform-ime-frameworks.md)。
