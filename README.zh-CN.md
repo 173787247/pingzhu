@@ -2,7 +2,7 @@
 
 [English](README.md) ｜ **简体中文**
 
-[![release](https://img.shields.io/github/v/release/173787247/pingzhu?include_prereleases&label=release&color=orange)](https://github.com/173787247/pingzhu/releases) [![engine tests](https://img.shields.io/badge/engine%20tests-68%2F68-brightgreen)](#快速开始) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![data](https://img.shields.io/badge/data-MIT%20%2B%20BSD-lightgrey)](NOTICE)
+[![AtomGitStars](https://gitcode.com/grandocean/pingzhu/star/new_badge.svg)](https://gitcode.com/grandocean/pingzhu) [![release](https://img.shields.io/github/v/release/173787247/pingzhu?include_prereleases&label=release&color=orange)](https://github.com/173787247/pingzhu/releases) [![engine tests](https://img.shields.io/badge/engine%20tests-68%2F68-brightgreen)](#快速开始) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![data](https://img.shields.io/badge/data-MIT%20%2B%20BSD-lightgrey)](NOTICE)
 
 一套开源、跨平台的**注音（Bopomofo／Zhuyin）输入法**，覆盖 Windows、Android、macOS、
 HarmonyOS NEXT 与 Linux。

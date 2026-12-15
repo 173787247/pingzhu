@@ -2,7 +2,7 @@
 
 **English** ｜ [简体中文](README.zh-CN.md)
 
-[![release](https://img.shields.io/github/v/release/173787247/pingzhu?include_prereleases&label=release&color=orange)](https://github.com/173787247/pingzhu/releases) [![engine tests](https://img.shields.io/badge/engine%20tests-68%2F68-brightgreen)](#quick-start) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![data](https://img.shields.io/badge/data-MIT%20%2B%20BSD-lightgrey)](NOTICE)
+[![AtomGitStars](https://gitcode.com/grandocean/pingzhu/star/new_badge.svg)](https://gitcode.com/grandocean/pingzhu) [![release](https://img.shields.io/github/v/release/173787247/pingzhu?include_prereleases&label=release&color=orange)](https://github.com/173787247/pingzhu/releases) [![engine tests](https://img.shields.io/badge/engine%20tests-68%2F68-brightgreen)](#quick-start) [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE) [![data](https://img.shields.io/badge/data-MIT%20%2B%20BSD-lightgrey)](NOTICE)
 
 An open-source, cross-platform **Bopomofo (注音 / Zhuyin)** input method for
 Windows, Android, macOS, HarmonyOS NEXT and Linux.
