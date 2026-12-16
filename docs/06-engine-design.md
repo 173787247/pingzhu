@@ -1,5 +1,7 @@
 # 06 · 引擎设计
 
+> 英文版：[06-engine-design.en.md](06-engine-design.en.md)
+
 > 对应程式码：`engine/src/`。所有数字都是在本仓库实测得到的，不是估计值。
 
 ## 流程总览
