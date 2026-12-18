@@ -1,5 +1,7 @@
 # 01 · 竞品拆解：自然输入法（IQT / 网际智慧）
 
+> 英文版：[01-competitive-analysis.en.md](01-competitive-analysis.en.md)
+
 > 取证日期：2026-09-26 ｜ 资料来源：iqt.ai 官网、text.tw 产品站、support.iqt.ai 客服中心（Zendesk 公开 API，201 篇）、
 > Google News RSS 媒体报导。原始抓取物与工具见 [07-research-tooling.md](07-research-tooling.md)。
 
