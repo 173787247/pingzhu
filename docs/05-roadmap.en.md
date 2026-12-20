@@ -295,8 +295,12 @@ Listed honestly, because that is more useful than an optimistic schedule:
    medium–high). Mitigation: M2's learning and the bigram model are **necessary**, not
    nice-to-have; and establish quantifiable evaluation (top-1 accuracy, KSPC), otherwise there
    is no way to tell whether you are improving or regressing.
-3. **HarmonyOS does not allow third-party input methods** (probability: unknown). Mitigation:
-   see M7's fallback.
+3. **HarmonyOS's governance gate is not cleared** (probability: low–medium). **"Does not allow
+   third-party input methods" has been disproved** — verified on a Mate XT on 2026-09-27 (see
+   M7), iFlytek runs in `BASIC_MODE`, and shunti (a one-person open-source project) is on
+   AppGallery. What actually remains is **store qualification**, and **whether basic access
+   mode keeps tightening** (no network, isolated sandbox, no child processes, limited IPC).
+   Mitigation: see M7.
 4. **only one person is building it** (probability: high). Mitigation: keep milestones small,
    each ending in a "deliverable, demonstrable, stoppable" state. M0 and M1 already meet that
    standard.
