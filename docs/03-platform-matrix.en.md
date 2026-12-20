@@ -341,7 +341,7 @@ does not do.**
 | A usable Bopomofo input method | **medium–high** | Bopomofo composition and dictionaries; ArkTS restriction raises porting cost |
 | A purely local, high-performance dictionary engine (C ABI) | **medium** | NDK/NAPI available, but must obey the restrictions above |
 | AppGallery review | **[to check]** | depends on qualification requirements |
-| Making users actually pick it | **medium** | users must be guided through enabling; the system does not allow switching in lock-screen/password contexts |
+| Making users actually pick it | **low** | users must be guided through enabling (Settings → Input method → pick it) |
 
 ### Validation plan (two weeks, build first)
 
