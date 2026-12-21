@@ -1,5 +1,7 @@
 # 07 · 调研工具链（可重现取证）
 
+> 英文版：[07-research-tooling.en.md](07-research-tooling.en.md)
+
 > 这个仓库的每一项事实都应该能被重新取得。这份文件记录工具与方法，
 > 让「这些数字哪里来的」有答案。
 
@@ -12,7 +14,7 @@ DeepSeek returned an unprocessable response body: SyntaxError: Unexpected token 
 "e \u0000\u0010-\u0000\u0000����"... is not valid JSON
 ```
 
-根因已知（见 `~/GO/dsh-websearch-修复记录.md`）：dsh 把 undici 8.x 的 `ProxyAgent`
+根因已知：dsh 把 undici 8.x 的 `ProxyAgent`
 装成 Node 内建 fetch（undici 7.x）的全局 dispatcher，跨大版本时**回应标头遗失**，
 导致 brotli 压缩的回应未被解压就送进 `JSON.parse`。修法是让 dsh 用与 Node 同版的
 undici，但**需要重启 dsh 才生效**——而重启会中断当时的工作阶段，因此本次调研全程
@@ -54,7 +56,7 @@ undici，但**需要重启 dsh 才生效**——而重启会中断当时的工�
 Help Center API 预设公开：
 
 ```bash
-python3 tools/zd.py https://support.iqt.ai zh-tw ~/GO/raw/zendesk
+python3 tools/zd.py https://support.iqt.ai zh-tw /tmp/pingzhu-zendesk
 # → 201 篇文章，含標題、更新時間、正文
 ```
 
