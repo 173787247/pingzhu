@@ -1,5 +1,7 @@
 # 快捷输入（自订短语）设计
 
+> 英文版：[10-shortcuts-design.en.md](10-shortcuts-design.en.md)
+
 **状态**：**引擎与网页试打版已实作（2026-11-06）**；外壳（Windows / Linux / macOS /
 Android / HarmonyOS）还差**打包**这一步 —— 见文末「实作到哪」。
 
