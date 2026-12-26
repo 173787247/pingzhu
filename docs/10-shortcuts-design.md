@@ -2,8 +2,7 @@
 
 > 英文版：[10-shortcuts-design.en.md](10-shortcuts-design.en.md)
 
-**状态**：**引擎与网页试打版已实作（2026-11-06）**；外壳（Windows / Linux / macOS /
-Android / HarmonyOS）还差**打包**这一步 —— 见文末「实作到哪」。
+**状态**：**引擎与网页试打版已实作（2026-11-06）**；**六个外壳的打包也补齐了（2026-12-26）** —— 见文末「实作到哪」。
 
 ## 一、问题
 
@@ -88,9 +87,9 @@ custom_phrase:
 | Rust 核心 | ✓ `Dictionary::load_with_shortcuts`；`engine_create` 从数据目录找可选的 `shortcuts.tsv` |
 | 网页试打版 | ✓ 额外抓一份 `shortcuts.tsv`（找不到就用原样）|
 | 测试 | TS 4 条、Rust 2 条：短语排第一、不替换语言模型、空短语被拒、学别的字不影响短语 |
-| **外壳的打包** | ✗ **还没做** —— 安装包目前只带 `bopomofo-lm.tsv`／`ts-conversion.tsv`／`bopomofo-chars.tsv`，要把 `shortcuts.tsv` 一起带上；不然装了包的使用者看不到这份档 |
+| **外壳的打包** | ✓ **2026-12-26 补齐** —— Windows（`build.sh`）、Android（`copyEngineData` + `extractIfMissing` 两个分支）、HarmonyOS（`MODEL_FILES`）、Linux（CMake 整目录 `*.tsv`）本来就带；**macOS 是最后一个**：`build.sh` 只拷了 `bopomofo-lm.tsv` 与 `ts-conversion.tsv`，且启动时的拷贝只在「模型不存在」时执行（已安装者永远拿不到新资料）。现在 `build.sh` 拷全部 `*.tsv`，启动时改为「缺了就补」—— 不覆盖已有的档 |
 
-最后一行是这份文档与实作之间的**唯一差距**，写在明处而不是藏着。
+这一行曾是这份文档与实作之间的**唯一差距** —— 2026-12-26 补上了。
 
 ## 七、不做什么
 

@@ -54,7 +54,13 @@ rm -rf "$APP"
 mkdir -p "$MACOS" "$RESOURCES/data"
 
 cp "$HERE/Resources/Info.plist" "$CONTENTS/Info.plist"
-cp "$ROOT/data/bopomofo-lm.tsv" "$ROOT/data/ts-conversion.tsv" "$RESOURCES/data/"
+# Every .tsv the engine can read, not a hand-picked list — the two files
+# here used to be "the ones we remembered", and shortcuts.tsv / bigram.tsv
+# were added later and never made it into the bundle. The same shape as
+# CONTRIBUTING.md's "adding a data file" trap.
+for tsv in "$ROOT"/data/*.tsv; do
+    cp "$tsv" "$RESOURCES/data/"
+done
 
 # ---------------------------------------------------------------- Swift
 

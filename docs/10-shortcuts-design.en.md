@@ -1,8 +1,7 @@
 # Quick input (custom phrases) design
 
-**Status**: **implemented in the engine and the browser demo (2026-11-06)**; the shells
-(Windows / Linux / macOS / Android / HarmonyOS) still lack the **packaging** step — see
-"how far it got" at the end.
+**Status**: **implemented in the engine and the browser demo (2026-11-06)**; **packaging in
+the six shells was completed (2026-12-26)** — see "how far it got" at the end.
 
 ## 1. The problem
 
@@ -99,10 +98,10 @@ table is the same kind of thing as the language model — a read-only table of e
 | Rust core | ✓ `Dictionary::load_with_shortcuts`; `engine_create` looks for an optional `shortcuts.tsv` in the data directory |
 | browser demo | ✓ fetches an extra `shortcuts.tsv` (falls back to as-is if not found) |
 | tests | 4 TS, 2 Rust: the phrase ranks first, does not replace the language model, empty phrases are rejected, learning another character does not disturb the phrase |
-| **shell packaging** | ✗ **not done yet** — the installers currently carry only `bopomofo-lm.tsv` / `ts-conversion.tsv` / `bopomofo-chars.tsv`; `shortcuts.tsv` has to come along too, otherwise users who install the package never see the file |
+| **shell packaging** | ✓ **completed 2026-12-26** — Windows (`build.sh`), Android (`copyEngineData` + both `extractIfMissing` branches), HarmonyOS (`MODEL_FILES`) and Linux (CMake's whole-directory `*.tsv`) already carried it; **macOS was the last one**: `build.sh` copied only `bopomofo-lm.tsv` and `ts-conversion.tsv`, and the launch-time copy ran only when the model was absent (existing installs never got a newly added file). Now `build.sh` copies every `*.tsv`, and launch copies what is missing — without overwriting an existing file |
 
-That last row is the **only gap** between this document and the implementation, written out
-plainly rather than hidden.
+That row used to be the **only gap** between this document and the implementation — closed on
+2026-12-26.
 
 ## 7. What is not being done
 

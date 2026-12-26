@@ -44,22 +44,28 @@ final class PingZhuInputController: IMKInputController {
         // writable, because the engine reads its files by path and a path inside
         // an app bundle is not writable.
         let dataDir = support.appendingPathComponent("data", isDirectory: true)
-        let model = dataDir.appendingPathComponent("bopomofo-lm.tsv")
 
-        if !FileManager.default.fileExists(atPath: model.path) {
-            guard let bundled = Bundle.main.resourceURL?.appendingPathComponent("data") else {
-                NSLog("PingZhu: no data directory in the bundle")
-                return
-            }
+        if let bundled = Bundle.main.resourceURL?.appendingPathComponent("data") {
             try? FileManager.default.createDirectory(at: dataDir, withIntermediateDirectories: true)
-            for name in ["bopomofo-lm.tsv", "ts-conversion.tsv"] {
-                let from = bundled.appendingPathComponent(name)
-                let to = dataDir.appendingPathComponent(name)
-                try? FileManager.default.removeItem(at: to)
-                try? FileManager.default.copyItem(at: from, to: to)
+            // Copy whatever the bundle has and the data directory is missing.
+            //
+            // It used to be "if the model is not there, copy these two files" — so an
+            // existing install never received a data file added later (shortcuts.tsv,
+            // bigram.tsv). Copying per file, only when missing, fixes that and keeps a
+            // user's own edits to shortcuts.tsv. The engine reads shortcuts.tsv from
+            // the data directory on create (core-rs/src/ffi.rs), so no other change
+            // is needed for quick input to work.
+            let bundledFiles = (try? FileManager.default.contentsOfDirectory(
+                at: bundled, includingPropertiesForKeys: nil)) ?? []
+            for from in bundledFiles where from.pathExtension == "tsv" {
+                let to = dataDir.appendingPathComponent(from.lastPathComponent)
+                if !FileManager.default.fileExists(atPath: to.path) {
+                    try? FileManager.default.copyItem(at: from, to: to)
+                }
             }
+        } else {
+            NSLog("PingZhu: no data directory in the bundle")
         }
-
         // The layout is stored the same way the script is, and read here for the
         // same reason: it is decided when the engine is built.
         let layout = UserDefaults.standard.string(forKey: "layout") ?? "standard"
