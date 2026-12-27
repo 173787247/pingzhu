@@ -49,9 +49,9 @@ So "simplified/traditional conversion" has two independent routes:
 1. **OpenCC (Apache-2.0)** — mature, handles one-to-many and phrase-level rules, **use this one**
 2. **Unihan, built yourself** — 14,000 character-level mappings, as a fallback or cross-check
 
-> ⚠️ Character-level mapping cannot handle one-to-many (e.g. 「干」→「干／干／干」 needs
-> phrase-level rules). A self-built version that works must add a phrase-level exception
-> table. That is why OpenCC exists.
+> ⚠️ Character-level mapping cannot handle one-to-many (e.g. simplified 「干」 corresponds
+> to three traditional characters 「幹／乾／干」, needing phrase-level rules). A self-built
+> version that works must add a phrase-level exception table. That is why OpenCC exists.
 
 ---
 
