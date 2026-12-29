@@ -1,5 +1,7 @@
 # 发版检查单
 
+> 英文版：[RELEASING.en.md](RELEASING.en.md)
+
 **这份文件要在仓库里。** 发版流程原本只写在本机的 `docs/HANDOFF-*-发版.md` 里，而那个档
 是 gitignore 的 —— 于是「什么时候该改 TSF DLL 的档名」这条规则在 v0.10.3 漏了一次：
 档名不动本身是对的（`windows/` 从 v0.10.2 起零改动），但规则写在只有一个人会读到的地方，
@@ -16,6 +18,7 @@
 | `windows/build.bat`、`windows/tsf/tests/test_com.cpp` | TSF DLL 档名 —— **见第二节** |
 | `fcitx5-pingzhu.spec`、`debian/changelog` | `Version:` |
 | `linux/fcitx5/pingzhu.conf` | `Version=` —— **这才是生效的那个**：`fcitx5-diagnose` 显示的就是它 ✗ |
+| `docs/release-notes-vX.Y.Z.md` | 新增一份 |
 
 两个容易白忙的地方：
 
@@ -25,7 +28,6 @@
 - `harmonyos/AppScope/app.json5` 的 `versionCode` 从 v0.10.0 到 v0.10.3 **一直是
   1000000** ✗（Android 那边是 5 → 6 在递增的 ✓）。现在还没有走应用市场，所以没出事；
   **要上架前必须每次都递增** —— v0.10.4 起已改成 1000001 ✓。
-| `docs/release-notes-vX.Y.Z.md` | 新增一份 |
 
 一次核完的办法是照上一版：
 
